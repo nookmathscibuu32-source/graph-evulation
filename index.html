@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peer Evaluation - Graph Theory Project</title>
+    <!-- Tailwind CSS สำหรับการตกแต่ง -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons สำหรับไอคอน -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #F8FAFC;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        input[type="radio"]:checked + div {
+            background-color: #4F46E5;
+            color: white;
+            border-color: #4F46E5;
+        }
+    </style>
+</head>
+<body class="text-slate-800 pb-20">
+
+    <!-- ส่วนหัว (Navbar) -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-xl border-b border-slate-200">
+        <div class="max-w-5xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 p-2 rounded-xl text-white shadow-lg">
+                    <i data-lucide="file-text" size="20"></i>
+                </div>
+                <span class="font-bold text-xl tracking-tighter text-slate-900">PeerEval</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="text-sm font-bold text-indigo-700 bg-indigo-50 px-5 py-2.5 rounded-2xl border border-indigo-100">
+                    คะแนนปัจจุบัน: <span id="display-total-score">0.00</span> / 5
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-6 py-12 space-y-12 animate-fade-in">
+        <!-- Hero Section -->
+        <section class="text-center space-y-5 py-6">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                แบบประเมินโครงงาน <br/> 
+                <span class="text-indigo-600">ทฤษฎีกราฟเบื้องต้น</span>
+            </h1>
+            <p class="text-lg text-slate-500 max-w-2xl mx-auto">
+                ให้นักศึกษาประเมินการนำเสนอโครงงานของเพื่อนตามความเป็นจริง เพื่อการพัฒนาทักษะการนำเสนอและการทำงานกลุ่ม
+            </p>
+        </section>
+
+        <!-- กราฟและคำชี้แจง -->
+        <section class="grid md:grid-cols-2 gap-8 items-stretch">
+            <div class="bg-white p-8 rounded-[2rem] border border-slate-200 shadow-sm flex flex-col justify-center items-center gap-6">
+                <div class="flex gap-8 items-center" id="donut-charts-container">
+                    <!-- กราฟวงกลม SVG จะถูกสร้างที่นี่ -->
+                </div>
+                <div class="text-[11px] text-slate-400 font-bold uppercase tracking-widest text-center bg-slate-50 px-6 py-2 rounded-full">
+                    Normalized Score (Full score 5)
+                </div>
+            </div>
+
+            <div class="bg-slate-900 rounded-[2rem] p-10 text-white flex flex-col justify-center space-y-6 relative overflow-hidden shadow-2xl">
+                <h2 class="text-2xl font-bold relative z-10 flex items-center gap-3">
+                    คำชี้แจงการให้คะแนน
+                </h2>
+                <div class="space-y-4 text-slate-300 text-sm leading-relaxed relative z-10">
+                    <p>• ระดับคะแนน: 5 = ดีเยี่ยม, 4 = ดี, 3 = พอใช้, 2 = ปรับปรุง, 1 = ต้องปรับปรุงเร่งด่วน</p>
+                    <p>• ผลรวมคะแนนดิบ 50 คะแนน จะถูกคำนวณเฉลี่ยให้เหลือ 5 คะแนน</p>
+                    <p>• ข้อมูลจะถูกบันทึกแยกรายกลุ่มและรวมไฟล์เพื่อความสะดวกในการสรุปผล</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ฟอร์มการประเมิน -->
+        <section class="bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border border-slate-200">
+            <div class="bg-slate-800 px-10 py-8 text-white flex items-center gap-4">
+                <i data-lucide="users" class="text-indigo-400"></i>
+                <h2 class="text-2xl font-bold tracking-tight">แบบฟอร์มประเมินรายบุคคล/กลุ่ม</h2>
+            </div>
+
+            <form id="evaluation-form" class="p-10 md:p-14 space-y-12">
+                <!-- ข้อมูลทั่วไป -->
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="space-y-3">
+                        <label class="text-sm font-bold text-slate-600 flex items-center gap-2">
+                            <i data-lucide="user" size="14" class="text-indigo-600"></i> รหัสนักศึกษาผู้ประเมิน
+                        </label>
+                        <input type="text" id="studentId" name="studentId" placeholder="ระบุรหัสของคุณ" required 
+                            class="w-full p-5 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-600 outline-none font-bold transition-all">
+                    </div>
+                    <div class="space-y-3">
+                        <label class="text-sm font-bold text-slate-600 flex items-center gap-2">
+                            <i data-lucide="users-2" size="14" class="text-indigo-600"></i> เลขกลุ่มที่นำเสนอ
+                        </label>
+                        <input type="text" id="presentingGroup" name="presentingGroup" placeholder="ระบุเลขกลุ่ม เช่น 1, 2, 3..." required 
+                            class="w-full p-5 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-600 outline-none font-bold transition-all">
+                    </div>
+                    <div class="space-y-3 md:col-span-2">
+                        <label class="text-sm font-bold text-slate-600 flex items-center gap-2">
+                            <i data-lucide="check-square" size="14" class="text-indigo-600"></i> หัวข้อที่นำเสนอ
+                        </label>
+                        <input type="text" id="topicPresented" name="topicPresented" placeholder="ระบุชื่อหัวข้อโครงงานที่ประเมิน" required 
+                            class="w-full p-5 bg-slate-50 border border-slate-100 rounded-2xl focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-600 outline-none font-bold transition-all">
+                    </div>
+                </div>
+
+                <!-- รายการประเมิน 10 ข้อ -->
+                <div id="criteria-container" class="space-y-16">
+                    <!-- JS will populate criteria here -->
+                </div>
+
+                <!-- ข้อเสนอแนะ -->
+                <div class="grid md:grid-cols-2 gap-10 pt-10 border-t border-slate-100">
+                    <div class="space-y-4">
+                        <label class="font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="award" size="18" class="text-green-500"></i> จุดเด่น / สิ่งที่ชอบ
+                        </label>
+                        <textarea id="feedbackStrengths" name="feedbackStrengths" rows="4" placeholder="ระบุสิ่งที่เพื่อนทำได้ดีในโครงการนี้..."
+                            class="w-full p-6 bg-slate-50 border border-slate-100 rounded-3xl outline-none focus:border-green-500 transition-all font-medium text-sm"></textarea>
+                    </div>
+                    <div class="space-y-4">
+                        <label class="font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="message-square" size="18" class="text-orange-500"></i> ข้อเสนอแนะเพื่อการพัฒนา
+                        </label>
+                        <textarea id="feedbackImprove" name="feedbackImprove" rows="4" placeholder="ระบุสิ่งที่ควรปรับปรุงหรือเพิ่มเติมในอนาคต..."
+                            class="w-full p-6 bg-slate-50 border border-slate-100 rounded-3xl outline-none focus:border-orange-500 transition-all font-medium text-sm"></textarea>
+                    </div>
+                </div>
+
+                <!-- สรุปผลและปุ่มส่ง -->
+                <div class="flex flex-col items-center gap-8 pt-12">
+                    <div class="bg-slate-50 px-10 py-8 rounded-[2.5rem] border border-slate-100 text-center shadow-inner">
+                        <div class="text-[10px] font-bold uppercase text-slate-400 tracking-[0.4em] mb-2">Final Evaluation Result</div>
+                        <div class="text-7xl font-black text-slate-900"><span id="total-score-text">0.00</span> <span class="text-2xl text-slate-300 ml-1">/ 5</span></div>
+                    </div>
+                    
+                    <div class="flex flex-col sm:flex-row gap-4 w-full justify-center">
+                        <button type="submit" id="submit-btn" class="min-w-[240px] py-6 px-10 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white shadow-xl shadow-indigo-100 transition-all font-bold text-xl flex items-center justify-center gap-3">
+                            <i data-lucide="send" id="btn-icon"></i> <span id="btn-text">ส่งผลการประเมิน</span>
+                        </button>
+                        <button type="reset" id="reset-btn" class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-10 py-6 rounded-2xl font-bold text-lg transition-all">
+                            ล้างข้อมูล
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <!-- หน้าจอสำเร็จ -->
+    <div id="success-screen" class="hidden fixed inset-0 bg-slate-50/90 backdrop-blur-sm z-[100] flex items-center justify-center p-6">
+        <div class="bg-white p-10 md:p-16 rounded-[2.5rem] shadow-2xl text-center max-w-lg w-full border border-gray-100">
+            <div class="w-24 h-24 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-8">
+                <i data-lucide="award" size="48"></i>
+            </div>
+            <h2 class="text-4xl font-bold text-gray-800 mb-4 tracking-tight">ส่งข้อมูลสำเร็จ!</h2>
+            <p class="text-gray-500 mb-10 text-lg leading-relaxed">
+                ขอบคุณสำหรับการมีส่วนร่วมประเมินโครงงาน <br/> ข้อมูลถูกบันทึกลง Google Sheet เรียบร้อยแล้ว
+            </p>
+            <div class="bg-indigo-600 p-6 rounded-3xl mb-10 shadow-lg shadow-indigo-200">
+                <span class="text-xs text-indigo-100 font-bold uppercase tracking-[0.2em] mb-2 block">คะแนนที่คุณให้</span>
+                <div class="text-5xl font-bold text-white"><span id="final-score-val">0.00</span> <span class="text-xl opacity-60">/ 5</span></div>
+            </div>
+            <button onclick="location.reload()" class="w-full bg-slate-800 text-white px-8 py-5 rounded-2xl hover:bg-slate-900 transition-all shadow-xl font-bold flex items-center justify-center gap-3 text-lg">
+                <i data-lucide="refresh-cw"></i> ประเมินกลุ่มต่อไป
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- การตั้งค่า URL (อัปเดตตัวล่าสุดที่คุณระบุ) ---
+        const scriptURL = "https://script.google.com/macros/s/AKfycbzl0IfAbfDRCSGDyfkt6Mp4KQw8V224giGeIT3PvPi6yioADiMoSfI4njKnoYCUNIR9IA/exec";
+
+        const criteriaData = [
+            {
+                title: 'ส่วนที่ 1: เนื้อหาและการจัดลำดับ',
+                points: [
+                    { id: 'c1', text: '1. การนำเสนอบทนำ มีความชัดเจน น่าสนใจ' },
+                    { id: 'c2', text: '2. การอธิบายการประยุกต์ใช้ทฤษฎีกราฟมีความถูกต้อง' },
+                    { id: 'c3', text: '3. ตัวอย่างที่ยกมาประกอบมีความเหมาะสม' },
+                    { id: 'c4', text: '4. การสรุปประเด็นสำคัญทำได้ดี' }
+                ]
+            },
+            {
+                title: 'ส่วนที่ 2: ทักษะการนำเสนอ',
+                points: [
+                    { id: 'c5', text: '5. น้ำเสียง การใช้ภาษา และความเร็วเหมาะสม' },
+                    { id: 'c6', text: '6. มีความเป็นมืออาชีพ มีปฏิสัมพันธ์กับผู้ฟัง' },
+                    { id: 'c7', text: '7. การบริหารจัดการเวลาเป็นไปตามที่กำหนด' }
+                ]
+            },
+            {
+                title: 'ส่วนที่ 3: สื่อและคำถาม',
+                points: [
+                    { id: 'c8', text: '8. สื่อออกแบบสวยงาม อ่านง่าย ชัดเจน' },
+                    { id: 'c9', text: '9. การใช้ภาพ/กราฟจำลองช่วยให้เข้าใจง่ายขึ้น' },
+                    { id: 'c10', text: '10. สามารถตอบคำถามได้ตรงประเด็น' }
+                ]
+            }
+        ];
+
+        let scores = {};
+
+        // ฟังก์ชันสร้าง Donut Chart SVG
+        function createDonutChart(title, data, colors) {
+            const total = data.reduce((a, b) => a + b, 0);
+            let accumulatedAngle = 0;
+            const radius = 40;
+            
+            let paths = '';
+            data.forEach((value, index) => {
+                const angle = (value / total) * 360;
+                const x1 = 50 + radius * Math.cos((Math.PI / 180) * (accumulatedAngle - 90));
+                const y1 = 50 + radius * Math.sin((Math.PI / 180) * (accumulatedAngle - 90));
+                accumulatedAngle += angle;
+                const x2 = 50 + radius * Math.cos((Math.PI / 180) * (accumulatedAngle - 90));
+                const y2 = 50 + radius * Math.sin((Math.PI / 180) * (accumulatedAngle - 90));
+                
+                const largeArcFlag = angle > 180 ? 1 : 0;
+                const d = `M 50 50 L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArcFlag} 1 ${x2} ${y2} Z`;
+                paths += `<path d="${d}" fill="${colors[index % colors.length]}" stroke="white" stroke-width="1.5" />`;
+            });
+
+            const html = `
+                <div class="flex flex-col items-center">
+                    <div class="relative w-36 h-36">
+                        <svg viewBox="0 0 100 100" class="w-full h-full">${paths}<circle cx="50" cy="50" r="25" fill="white" /></svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span class="text-xl font-bold text-slate-700">${total}</span>
+                            <span class="text-[9px] text-slate-400 font-bold uppercase tracking-widest">Points</span>
+                        </div>
+                    </div>
+                    <p class="mt-3 text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em]">${title}</p>
+                </div>
+            `;
+            document.getElementById('donut-charts-container').innerHTML += html;
+        }
+
+        window.onload = () => {
+            lucide.createIcons();
+            
+            createDonutChart('Total Weight', [2.5, 2.5], ['#4F46E5', '#CBD5E1']);
+            createDonutChart('Presentation', [1, 1, 0.5], ['#6366F1', '#818CF8', '#EEF2FF']);
+
+            const container = document.getElementById('criteria-container');
+            criteriaData.forEach((section, sIdx) => {
+                let sectionHtml = `
+                    <div class="space-y-8">
+                        <div class="flex items-center gap-4">
+                            <span class="text-4xl font-black text-slate-100">${sIdx + 1}</span>
+                            <h3 class="text-xl font-bold text-slate-900">${section.title}</h3>
+                        </div>
+                        <div class="grid gap-6">
+                `;
+
+                section.points.forEach(point => {
+                    sectionHtml += `
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 p-6 rounded-3xl hover:bg-slate-50 transition-all border border-transparent hover:border-slate-100 group">
+                            <label class="text-slate-700 font-bold group-hover:text-slate-900 transition-colors">${point.text}</label>
+                            <div class="flex gap-2 shrink-0">
+                                ${[5, 4, 3, 2, 1].map(num => `
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="${point.id}" value="${num}" required class="peer sr-only" onchange="updateScore('${point.id}', ${num})">
+                                        <div class="w-12 h-12 rounded-2xl border-2 border-slate-100 bg-white flex items-center justify-center text-slate-300 font-black hover:border-indigo-300 hover:scale-105 transition-all">
+                                            ${num}
+                                        </div>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                sectionHtml += `</div></div>`;
+                container.innerHTML += sectionHtml;
+            });
+        };
+
+        function updateScore(id, val) {
+            scores[id] = val;
+            calculateTotal();
+        }
+
+        function calculateTotal() {
+            const totalPoints = Object.values(scores).reduce((a, b) => a + b, 0);
+            const normalized = totalPoints > 0 ? (totalPoints / 50) * 5 : 0;
+            const formatted = normalized.toFixed(2);
+            document.getElementById('display-total-score').innerText = formatted;
+            document.getElementById('total-score-text').innerText = formatted;
+            return formatted;
+        }
+
+        document.getElementById('evaluation-form').onsubmit = async (e) => {
+            e.preventDefault();
+            
+            if (Object.keys(scores).length < 10) {
+                alert('กรุณาเลือกคะแนนประเมินให้ครบทั้ง 10 ข้อ');
+                return;
+            }
+
+            const btn = document.getElementById('submit-btn');
+            const btnText = document.getElementById('btn-text');
+            const total = calculateTotal();
+
+            btn.disabled = true;
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+            btnText.innerText = 'กำลังส่งข้อมูล...';
+
+            const payload = {
+                studentId: document.getElementById('studentId').value,
+                presentingGroup: document.getElementById('presentingGroup').value,
+                topicPresented: document.getElementById('topicPresented').value,
+                feedbackStrengths: document.getElementById('feedbackStrengths').value,
+                feedbackImprove: document.getElementById('feedbackImprove').value,
+                ...scores,
+                totalScore: total,
+                timestamp: new Date().toLocaleString('th-TH')
+            };
+
+            try {
+                // ส่งข้อมูลเข้า Google Apps Script
+                await fetch(scriptURL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    cache: 'no-cache',
+                    headers: { 'Content-Type': 'text/plain' },
+                    body: JSON.stringify(payload)
+                });
+
+                // แสดงหน้าจอสำเร็จ
+                document.getElementById('final-score-val').innerText = total;
+                document.getElementById('success-screen').classList.remove('hidden');
+                lucide.createIcons();
+            } catch (err) {
+                console.error(err);
+                alert('ไม่สามารถส่งข้อมูลได้ กรุณาตรวจสอบอินเทอร์เน็ตหรือลิงก์ Script');
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                btnText.innerText = 'ส่งผลการประเมิน';
+            }
+        };
+    </script>
+</body>
+</html>
